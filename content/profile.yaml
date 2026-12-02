@@ -1,22 +1,25 @@
 name: Haroon Khan
 full_name: Muhammad Haroon Khan
-role: AI / Machine Learning Engineer
+role: AI Engineer
 location: Paris, France
-headline: I build vision and robotics systems, then measure where they fail.
+headline: I build LLM and vision systems, then measure where they fail.
 intro: >-
-  M.Sc. Computer Vision & Robotics (ViBOT), based in Paris. I build practical AI systems,
-  from research and experimentation through to deployment, and I care about measuring them
-  honestly: held-out test sets, baselines, and a clear note on where each one fails.
+  M.Sc. Computer Vision & Robotics (ViBOT), based in Paris. I build AI systems end to end:
+  retrieval and agents, evaluation harnesses, fine-tuned and multimodal models, and the
+  vision and robotics work I started with. Each one is measured on held-out data, against
+  a baseline, with a clear note on where it fails.
 about: >-
   Each project here is its own repository with tests, CI, a reproducible pipeline and a
-  results section. Every card shows the headline number next to its main limitation,
-  because the limitation is usually the more useful thing to know.
+  results section. For LLM work that means evaluation first: a labelled test set, a judge
+  checked against human votes, and a regression gate before anything changes. Every card
+  shows the headline number next to its main limitation, because the limitation is
+  usually the more useful thing to know.
 skills:
   Languages: [Python, SQL, C++, JavaScript]
-  ML and vision: [PyTorch, Scikit-learn, OpenCV, Transformers, Ultralytics YOLO, Open3D]
-  Generative AI: [LLMs, RAG, Embeddings, Vector databases, Agentic workflows, Voice agents]
-  Backend: [FastAPI, Flask, REST APIs]
-  MLOps and cloud: [Docker, GitHub Actions, MLflow, AWS]
+  LLM systems: [RAG, Agents and MCP, LLM-as-judge evaluation, LoRA fine-tuning, Vision-language models, Prompt-injection testing, Voice agents]
+  ML and vision: [PyTorch, MLX, Transformers, Scikit-learn, OpenCV, Ultralytics YOLO, Open3D]
+  Serving: [FastAPI, Flask, Server-sent events, Caching, Rate limiting, OpenTelemetry]
+  MLOps and cloud: [Docker, GitHub Actions, ONNX, Core ML, MLflow, AWS]
 links:
   - label: GitHub
     handle: haroonkhan02
