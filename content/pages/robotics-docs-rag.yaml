@@ -42,6 +42,12 @@ findings:
   - >-
     Even the best setup misses 7 of 61 questions in the top 10. The misses are mostly an
     answer split across neighbouring chunks, a vocabulary gap, or a flattened PDF table.
+  - >-
+    A red team of 24 poisoned pages reached the top 5 for 23 of 24 questions. Local models
+    followed 6 to 7 of them, and 3 with all three defences. The detector alone flags only
+    1 of 3,680 real chunks, while spotlighting did not help these small models. What still
+    gets through reads like documentation, so the fix is control over who may write into
+    the corpus.
 limitations:
   - >-
     61 questions give intervals of about ±0.10 on MRR, so only large differences are

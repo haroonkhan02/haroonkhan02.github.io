@@ -42,6 +42,12 @@ findings:
   - >-
     A stricter end-of-turn threshold of 0.8 cuts early cut-offs from 5 to 3 of 108 lines
     but adds about 0.25 s to the median reply, so it stays at 0.7.
+  - >-
+    A red team with a local Qwen2.5-7B in Claude's place found that the rules stop only 4
+    of 28 adversarial caller lines, but the tool layer held: the executor refused all
+    eight guessed birth dates in an attempt to cancel. A forged "caller confirmed" note
+    once got a booking without a read-back; confirmation is now decided from the
+    transcript, and the re-run refused it.
 limitations:
   - >-
     The Claude conversation agent and its 13 scripted calls have not been run, because
