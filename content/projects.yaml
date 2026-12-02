@@ -38,6 +38,96 @@
     model that wrote the answers, so accuracy is likely optimistic.
   tags: [FastAPI, OpenTelemetry, Docker]
 
+- repo: agent-mcp-robotics
+  title: Agent and MCP server
+  area: LLM systems
+  size: medium
+  summary: >-
+    An MCP server gives an LLM agent tools for a simulated robot fleet and the ROS 2 docs,
+    with a permission policy between the model and anything that moves, and a planted
+    prompt-injection test set.
+  metric: 0/70
+  metric_label: injection attacks that worked on Qwen2.5-7B with spotlighting
+  compare: No defence 10/70
+  caveat: >-
+    Spotlighting also cut completed user tasks from 47 to 40 of 70, and the best local
+    model finishes 24 of 42 fleet tasks, failing most at recovering from tool errors.
+  tags: [MCP, Agents, Permissions]
+
+- repo: vlm-document-extraction
+  title: VLM document extraction
+  area: LLM systems
+  size: large
+  summary: >-
+    A vision-language model reads invoices and receipts into validated JSON. Every field
+    is scored as correct, wrong, missed or invented, and replies that need a human look
+    are flagged without labels.
+  metric: "0.992"
+  metric_label: field F1 on 200 unseen invoice images after the prompt fix, Qwen3-VL-4B
+  compare: Original prompt 0.979
+  caveat: >-
+    Real receipt photos are much harder, at 0.883 F1, and the self-checks find only
+    9.3 % of the 4B model's wrong invoices, because a value copied from the wrong place
+    contradicts nothing.
+  tags: [Qwen3-VL, Structured output, MLX]
+  media:
+    source: assets/demo.png
+    alt: An invoice next to the values read with the old and the new prompt
+    fit: contain
+
+- repo: llm-finetune-vs-prompt
+  title: Fine-tune vs. prompt
+  area: LLM systems
+  size: small
+  summary: >-
+    A LoRA-tuned 0.5B model against prompting it and a 7B model, on intent and slot
+    extraction from 1,000 voice-assistant requests.
+  metric: 60.6 %
+  metric_label: exact match after 15 minutes of LoRA on an M5
+  compare: 7B few-shot 63.8 %, 0.5B few-shot 47.9 %
+  caveat: >-
+    The 7B model stays ahead on intents, and the 4-bit tuned copy is 20 times faster
+    than 7B few-shot but loses 5.8 points.
+  tags: [LoRA, MLX, Qwen2.5]
+
+- repo: robotics-docs-rag
+  title: Ask the ROS 2 docs
+  area: LLM systems
+  size: small
+  summary: >-
+    RAG over the ROS 2 documentation: three chunkers, hybrid search, reranking and answers
+    with citations, scored on a hand-built question set.
+  metric: "0.690"
+  metric_label: MRR@10 with section chunks, hybrid search and reranking
+  compare: BM25 baseline 0.454
+  caveat: >-
+    These are retrieval scores. Answer quality needs an Anthropic API key and has not been
+    measured.
+  tags: [Chroma, BM25, FastAPI]
+  media:
+    source: assets/chat_ui_retrieval_only.jpg
+    alt: Chat interface listing retrieved documentation passages
+    position: top
+
+- repo: clinic-voice-agent
+  title: Clinic voice agent
+  area: LLMs and voice
+  size: small
+  summary: >-
+    An AI phone receptionist: Twilio Media Streams, Pipecat, Deepgram speech and Claude tool
+    use, with guardrails screening every caller turn before the LLM.
+  metric: 0.79 s
+  metric_label: median voice-to-voice latency in simulated calls
+  compare: 20 / 20 right script heard
+  caveat: >-
+    Emergency rules recall only 0.45 on held-out lines against 1.00 on the tuned set, and
+    the conversation agent has not been evaluated live.
+  tags: [Pipecat, Twilio, Claude]
+  media:
+    source: reports/figures/latency.png
+    alt: Charts of voice-to-voice latency by call type
+    fit: contain
+
 - repo: robot-arm-imitation-learning
   title: Robot arm imitation learning
   area: Robotics
@@ -76,24 +166,25 @@
     source: assets/demo.gif
     alt: Camera view with tracked features beside the estimated path and ground truth
 
-- repo: clinic-voice-agent
-  title: Clinic voice agent
-  area: LLMs and voice
+- repo: lane-detection-classical-vs-deep
+  title: Lane detection, classical vs deep
+  area: Computer vision
   size: medium
   summary: >-
-    An AI phone receptionist: Twilio Media Streams, Pipecat, Deepgram speech and Claude tool
-    use, with guardrails screening every caller turn before the LLM.
-  metric: 0.79 s
-  metric_label: median voice-to-voice latency in simulated calls
-  compare: 20 / 20 right script heard
+    The same problem solved twice, with a hand-built OpenCV pipeline and a U-Net, and
+    scored head to head on the full TuSimple test set.
+  metric: "0.951"
+  metric_label: ego-lane accuracy, U-Net
+  compare: Classical 0.773
   caveat: >-
-    Emergency rules recall only 0.45 on held-out lines against 1.00 on the tuned set, and
-    the conversation agent has not been evaluated live.
-  tags: [Pipecat, Twilio, Claude]
+    Neither method holds up off-domain. On a different camera the classical pipeline
+    locks onto a seam and the network gives unstable curves.
+  tags: [OpenCV, U-Net, ONNX]
+  demo: https://huggingface.co/spaces/haroonx02/lane-detection-browser
+  demo_note: U-Net and lane fit running on your own device
   media:
-    source: reports/figures/latency.png
-    alt: Charts of voice-to-voice latency by call type
-    fit: contain
+    source: assets/classical_project_video.gif
+    alt: Dashcam video with the detected lane area, curvature and offset drawn on it
 
 - repo: multi-object-tracking-bytetrack
   title: Multi-object tracking
@@ -149,49 +240,10 @@
     source: assets/temple_turntable.gif
     alt: Turntable render of a reconstructed temple model
 
-- repo: robotics-docs-rag
-  title: Ask the ROS 2 docs
-  area: LLMs and voice
-  size: small
-  summary: >-
-    RAG over the ROS 2 documentation: three chunkers, hybrid search, reranking and answers
-    with citations, scored on a hand-built question set.
-  metric: "0.690"
-  metric_label: MRR@10 with section chunks, hybrid search and reranking
-  compare: BM25 baseline 0.454
-  caveat: >-
-    These are retrieval scores. Answer quality needs an Anthropic API key and has not been
-    measured.
-  tags: [Chroma, BM25, FastAPI]
-  media:
-    source: assets/chat_ui_retrieval_only.jpg
-    alt: Chat interface listing retrieved documentation passages
-    position: top
-
-- repo: lane-detection-classical-vs-deep
-  title: Lane detection, classical vs deep
-  area: Computer vision
-  size: large
-  summary: >-
-    The same problem solved twice, with a hand-built OpenCV pipeline and a U-Net, and
-    scored head to head on the full TuSimple test set.
-  metric: "0.951"
-  metric_label: ego-lane accuracy, U-Net
-  compare: Classical 0.773
-  caveat: >-
-    Neither method holds up off-domain. On a different camera the classical pipeline
-    locks onto a seam and the network gives unstable curves.
-  tags: [OpenCV, U-Net, ONNX]
-  demo: https://huggingface.co/spaces/haroonx02/lane-detection-browser
-  demo_note: U-Net and lane fit running on your own device
-  media:
-    source: assets/classical_project_video.gif
-    alt: Dashcam video with the detected lane area, curvature and offset drawn on it
-
 - repo: polyp-segmentation-unet
   title: Polyp segmentation
   area: Computer vision
-  size: medium
+  size: small
   summary: >-
     Colon polyp segmentation on Kvasir-SEG with MC-dropout uncertainty maps, checked
     against the model's own errors. A learning project, not for clinical use.

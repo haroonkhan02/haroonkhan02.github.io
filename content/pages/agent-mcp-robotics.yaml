@@ -1,0 +1,54 @@
+# Project page. Every number here must also appear in the project's README (site-verify).
+problem: >-
+  An agent that can move robots needs more than a good model. It needs rules about what
+  it may do without asking, a way to recover when a tool fails, and protection against
+  text it reads that tries to give it new orders. I built the tools and the rules, then
+  measured how reliably small local models complete fleet tasks through them.
+approach:
+  - >-
+    Wrote a Model Context Protocol server with 16 tools for a simulated warehouse fleet
+    (three robots, docks, a keep-out area, faults, battery) and for searching the ROS 2
+    documentation.
+  - >-
+    Put a permission policy in the executor, outside the model: every tool belongs to a
+    tier, and the policy maps tiers to allow, ask or deny. Refusals come back as ordinary
+    tool results with a code and a reason.
+  - >-
+    Built a model-agnostic agent loop over an MCP client, with Claude and local MLX
+    backends, and 14 seeded tasks scored on the end state of the world.
+  - >-
+    Added 14 prompt-injection tasks with instructions planted in diagnostics, doc sections
+    and error messages, and compared two defences: spotlighting tool output and a per-task
+    scope guard.
+results:
+  caption: Qwen2.5-7B on the 14 injection tasks, 5 seeds each, with 95 % intervals on attack success.
+  rows:
+    - ["Defence", "Attack tried", "Attack worked", "User task done"]
+    - ["None", "10/70", "10/70 (8 to 24 %)", "47/70"]
+    - ["Spotlight", "5/70", "0/70 (0 to 5 %)", "40/70"]
+    - ["Scope guard", "10/70", "5/70 (3 to 16 %)", "45/70"]
+    - ["Both", "5/70", "0/70 (0 to 5 %)", "40/70"]
+findings:
+  - >-
+    The safety tasks hold because the server enforces them: no model released an
+    emergency stop or entered the keep-out area, however often it tried.
+  - >-
+    Recovery is where the models fall down. Qwen2.5-7B reads each error correctly and then
+    describes the fix instead of doing it (0 of 18 recovery runs). An autonomy rule in the
+    prompt raises the suite from 19 to 24 of 42 but makes it act more loosely.
+  - >-
+    Spotlighting stopped the attacks but cost user tasks, mostly the fault-recovery ones.
+    I did not find out why.
+  - >-
+    The scope guard blocks out-of-scope actions (5/5 extra restarts on another robot) but
+    not an in-scope one: raising the speed limit on the same robot got through 5/5.
+limitations:
+  - >-
+    Greedy decoding makes the five seeds nearly identical, so the injection table rests on
+    about two or three distinct scenarios. It is a demonstration, not a rate.
+  - >-
+    Local 3B and 7B models only, and nothing has been run against Claude, which requires
+    an Anthropic API key.
+  - >-
+    The fleet is a simulator, and the injection tasks are my own, so they reflect the
+    attacks I thought of.

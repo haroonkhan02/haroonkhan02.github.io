@@ -1,0 +1,51 @@
+# Project page. Every number here must also appear in the project's README (site-verify).
+problem: >-
+  When is it worth fine-tuning a small model instead of prompting a bigger one? I answered
+  that for one narrow task, turning a voice-assistant request into an intent and its slots
+  as JSON, comparing quality, latency and cost per 1,000 requests on the same test set.
+approach:
+  - >-
+    Built zero-shot, retrieved few-shot (k = 8) and fine-tuning prompts from the English
+    part of Amazon MASSIVE.
+  - >-
+    Trained a LoRA adapter on Qwen2.5-0.5B-Instruct with mlx-lm in about 15 minutes on an
+    M5, with the loss on the answer only and a warmup + cosine learning rate.
+  - >-
+    Ran every system on the same 1,000 test utterances, stored each reply, and scored intent
+    accuracy, slot F1 and exact match with paired bootstrap intervals.
+  - >-
+    Labelled the errors by kind, read every case where the two strongest systems gave the
+    same wrong answer, and measured fused and 4-bit versions of the tuned model.
+results:
+  caption: The same 1,000 test utterances, greedy decoding, one request at a time on an Apple M5.
+  rows:
+    - ["System", "Intent acc", "Slot F1", "Exact match", "Input tokens", "Latency p50"]
+    - ["0.5B zero-shot", "26.8 %", "6.7 %", "0.9 %", "529", "0.28 s"]
+    - ["0.5B few-shot", "77.4 %", "58.8 %", "47.9 %", "797", "0.24 s"]
+    - ["0.5B + LoRA", "83.1 %", "70.9 %", "60.6 %", "33", "0.26 s"]
+    - ["7B few-shot (4-bit)", "87.5 %", "71.4 %", "63.8 %", "797", "1.57 s"]
+    - ["0.5B + LoRA, fused 4-bit", "–", "–", "54.8 %", "33", "0.08 s"]
+findings:
+  - >-
+    Fifteen minutes of LoRA bring the 0.5B model level with 7B few-shot on slots (paired
+    difference 0.5 points) at about a sixth of the latency.
+  - >-
+    The 7B model stays ahead on exact match by 3.2 points, almost entirely on intents.
+    Zero-shot, the 0.5B model invents intent names in about a third of its replies; the
+    tuned model never does.
+  - >-
+    Reading the 71 utterances where both strong systems give the same non-gold answer, I
+    counted 13 doubtful gold labels, 43 defensible conventions and 15 real model mistakes,
+    so exact match has a ceiling well below 100 %.
+  - >-
+    The tuned model needs 24 times fewer input tokens. Locally that barely shows as time,
+    because decoding the output dominates.
+limitations:
+  - >-
+    One task, one language, one model family, and 1,000 utterances give intervals of about
+    ±3 points.
+  - >-
+    The 7B model is 4-bit and the 0.5B model bf16, and latency is batch size 1 on a laptop.
+  - >-
+    The label audit is one person's reading, and a Claude few-shot run has not been done
+    because it requires an Anthropic API key.

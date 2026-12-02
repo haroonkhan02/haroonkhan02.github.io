@@ -1,0 +1,55 @@
+# Project page. Every number here must also appear in the project's README (site-verify).
+problem: >-
+  Reading invoices and receipts into structured data is one of the most common uses of
+  vision-language models, but "it looks right" is not a measurement. I wanted to know how
+  often each field is right, what kinds of mistakes a model makes, and whether wrong
+  documents can be caught without labels.
+approach:
+  - >-
+    Generated synthetic invoices from a seed, so the ground truth is exact: four layouts,
+    each clean, scanned and photographed, with US, German and British formats and
+    look-alike distractors. Real photographed receipts come from CORD v2.
+  - >-
+    Ran Qwen3-VL 2B and 4B locally with MLX, with Claude as an optional second backend,
+    returning JSON in a fixed schema.
+  - >-
+    Scored every field as correct, wrong, missed or invented, matched line items, and
+    labelled each kind of mistake.
+  - >-
+    Fixed the two main confusions with a prompt chosen on the development split, then
+    checked it on test documents no earlier run had read. Schema and arithmetic checks
+    flag replies that need a human look.
+results:
+  caption: Both models are 4-bit conversions on an M5 MacBook. Field F1 with 95 % bootstrap intervals over documents.
+  rows:
+    - ["Test data", "Model", "Field F1", "Fully correct", "s / image"]
+    - ["Synthetic invoices", "Qwen3-VL-2B", "0.951 (0.941–0.960)", "33.3 %", "5.3"]
+    - ["Synthetic invoices", "Qwen3-VL-4B", "0.978 (0.975–0.981)", "31.7 %", "11.2"]
+    - ["CORD receipts", "Qwen3-VL-2B", "0.798 (0.758–0.836)", "34.0 %", "2.3"]
+    - ["CORD receipts", "Qwen3-VL-4B", "0.883 (0.855–0.908)", "44.0 %", "4.2"]
+    - ["Unseen invoices, new prompt", "Qwen3-VL-4B", "0.992 (0.990–0.994)", "69.5 %", "–"]
+findings:
+  - >-
+    The 4B model had a higher F1 but no more fully correct invoices, because it repeated two
+    mistakes: the delivery company as the customer, and the customer number in an empty
+    purchase order field.
+  - >-
+    A rule for each mistake and a separate key for the customer number lifted fully
+    correct invoices from 32.0 to 69.5 % on 200 unseen images. The customer number still
+    lands in the purchase order field in 31 of them.
+  - >-
+    A flag from the checks is almost always worth looking at, but they find 67.5 % of the
+    2B model's wrong invoices and only 9.3 % of the 4B model's. Broken formats and wrong
+    sums are caught; a value copied from the wrong place contradicts nothing.
+  - >-
+    Receipts are clearly harder, mainly item names, so the synthetic numbers should not be
+    read as real-world accuracy.
+limitations:
+  - >-
+    The new prompt was measured only with the 4B model on synthetic invoices.
+  - >-
+    Synthetic pages cover four layouts, and the real data covers one country and four
+    fields.
+  - >-
+    Only 4-bit local models have been measured, without constraining the output to the
+    schema.
