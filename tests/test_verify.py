@@ -91,7 +91,7 @@ def test_main_fails_on_unbacked_numbers(tmp_path, capsys):
 
 def test_shipped_content_is_valid():
     projects = load_projects(ROOT / "content" / "projects.yaml")
-    assert len(projects) == 12
+    assert len(projects) == 14
     assert sum(1 for p in projects if p.demo) == 5
 
 

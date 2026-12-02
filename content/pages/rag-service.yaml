@@ -1,0 +1,57 @@
+# Project page. Every number here must also appear in the project's README (site-verify).
+problem: >-
+  A RAG pipeline that works in a notebook is not yet a service. It has to stay up under
+  load, answer repeated questions cheaply, show where the time goes, and prove that a
+  change did not make the answers worse. This project takes my ROS 2 documentation
+  assistant and makes it deployable and measurable.
+approach:
+  - >-
+    Wrapped the retrieval pipeline (section chunks, BM25 + embeddings, reciprocal-rank
+    fusion, cross-encoder reranking) in FastAPI, with cited answers streamed as
+    Server-Sent Events.
+  - >-
+    Put an exact cache and a semantic cache in front of the models, added a per-client
+    token-bucket rate limit, a bounded queue that sheds load, and single flight for
+    identical questions.
+  - >-
+    Added OpenTelemetry traces, a Docker image that runs offline as a non-root user, and a
+    load generator for throughput and p50 / p95 latency.
+  - >-
+    Scored answers from a local Qwen2.5-7B for correctness and citations, priced tokens at
+    Claude list prices, and compared runs with the regression gate from llm-eval-harness.
+results:
+  caption: Measured on an Apple M5 with one server process and one model worker.
+  rows:
+    - ["Measurement", "Setting", "Result"]
+    - ["Search throughput", "hybrid + rerank, 16 clients", "7.1 req/s, p95 2,446 ms"]
+    - ["Search throughput", "hybrid without rerank, 16 clients", "127.7 req/s, p95 127 ms"]
+    - ["Skewed workload", "no cache → exact cache", "9.7 → 67.5 req/s"]
+    - ["Correct answers", "BM25 only", "50/66 (75.8 %)"]
+    - ["Correct answers", "hybrid + rerank", "55/66 (83.3 %)"]
+    - ["Estimated cost per answer", "Opus 5.5 / Haiku 5.5", "$0.0064 / $0.0002"]
+findings:
+  - >-
+    The cross-encoder is the bottleneck: 153.0 ms of a 161.6 ms search. Extra clients only
+    wait longer, and with 128 clients the queue rejects 340 of 648 requests instead of
+    letting latency grow without bound.
+  - >-
+    The exact cache does most of the work. The semantic cache adds little, because
+    paraphrases and look-alike questions that ask something else overlap in similarity,
+    so its threshold has to be strict.
+  - >-
+    Most wrong answers are retrieval misses. With a relevant passage in the prompt the
+    model is right 47 times out of 49.
+  - >-
+    The prompt is 80 % of the cost, so the number of passages matters more than answer
+    length.
+limitations:
+  - >-
+    One process: caches and rate-limit buckets live in memory, so replicas would not share
+    them.
+  - >-
+    Answers are judged by small local models on 66 questions I wrote, and the judge is the
+    same model that wrote them. Claude answers and real Claude token counts are not
+    measured.
+  - >-
+    The gain from reranking (8 questions better, 3 worse) passes the gate but is not
+    significant on 66 questions.

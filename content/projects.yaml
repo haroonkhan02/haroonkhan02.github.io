@@ -2,6 +2,42 @@
 # large = 7, medium = 5, small = 4. `site-verify` checks that every number in the
 # summary, metric, compare, caveat and demo_note appears in that repo's README.
 
+- repo: llm-eval-harness
+  title: LLM evaluation harness
+  area: LLM systems
+  size: large
+  summary: >-
+    How far can an LLM judge be trusted? Judges are scored against 3,355 expert votes
+    from MT-Bench, tested for position bias, and wired into a CI gate that fails a pull
+    request when quality drops.
+  metric: 67.1 %
+  metric_label: agreement with experts, Llama-3.2-3B escalating to GPT-4 only on flips
+  compare: Always GPT-4 67.9 %, at 55 % less cost
+  caveat: >-
+    Small local judges flip their verdict on 32.0 to 43.6 % of swapped pairs, and when the
+    experts disagree among themselves every judge drops to 37–50 %.
+  tags: [LLM-as-judge, MLX, Bootstrap]
+  media:
+    source: reports/figures/agreement_by_category.png
+    alt: Bar chart of judge agreement with human experts for each MT-Bench category
+    fit: contain
+
+- repo: rag-service
+  title: Production RAG service
+  area: LLM systems
+  size: medium
+  summary: >-
+    The ROS 2 docs assistant turned into a deployable API: streaming answers, exact and
+    semantic caches, rate limits, load shedding, tracing, Docker, a load test and cost
+    per answer.
+  metric: 55/66
+  metric_label: correct answers with hybrid search and reranking, local Qwen2.5-7B
+  compare: BM25 only 50/66
+  caveat: >-
+    The reranker caps throughput at 7.1 searches per second, and the judge is the same
+    model that wrote the answers, so accuracy is likely optimistic.
+  tags: [FastAPI, OpenTelemetry, Docker]
+
 - repo: robot-arm-imitation-learning
   title: Robot arm imitation learning
   area: Robotics

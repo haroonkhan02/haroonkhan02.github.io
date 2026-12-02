@@ -1,0 +1,55 @@
+# Project page. Every number here must also appear in the project's README (site-verify).
+problem: >-
+  Most LLM evaluation now relies on another LLM as the judge, but a judge is a model too:
+  it has biases, it disagrees with people, and a small drop in its score may be noise. I
+  wanted to measure how far a judge can be trusted before using it to decide whether a
+  change makes a system better or worse.
+approach:
+  - >-
+    Loaded the 3,355 expert votes and 2,400 GPT-4 votes of the MT-Bench human judgments,
+    and reproduced the paper's GPT-4 vs. human agreement as a sanity check, within 1.4
+    points on all eight cells.
+  - >-
+    Ran two 4-bit local judges with MLX on both answer orders, logging tokens, cost and
+    latency to a resumable JSONL store, and measured position and length bias.
+  - >-
+    Broke disagreements down by category, expert consensus and how close the two models
+    are, and read the verdicts that contradict unanimous experts.
+  - >-
+    Built a regression gate (paired sign test and bootstrap) that runs as a GitHub Action,
+    and a cost-aware router that escalates to a stronger judge only when the cheap one
+    flips on the answer swap.
+results:
+  caption: Agreement with expert votes on the 197 turn-1 keys all three judges saw, ties included, with 95 % intervals.
+  rows:
+    - ["Policy", "Agreement", "Keys reaching GPT-4", "Cost per 1,000 keys"]
+    - ["Always Llama-3.2-3B", "55.0 [48.4, 62.0]", "0 %", "$0.10"]
+    - ["Always GPT-4", "67.9 [61.6, 74.5]", "100 %", "$45.07"]
+    - ["Llama → GPT-4 on flips", "67.1 [60.6, 73.6]", "44 %", "$20.11"]
+    - ["Llama → Qwen → GPT-4", "65.1 [58.7, 71.7]", "20 %", "$10.47"]
+findings:
+  - >-
+    Both local judges favour the answer shown first and flip two to three times as often
+    as GPT-4 (43.6 % and 32.0 % against 16.0 %).
+  - >-
+    A flip is a useful warning. Llama agrees with the experts 69 % of the time when its
+    two orders agree and 37 % when they don't, so routing only flips to GPT-4 stays within
+    1 point of always using GPT-4 for 55 % less.
+  - >-
+    The gate catches the drop from GPT-4 to a local judge (−11.5 points), but it also
+    fails Llama when only the answer order changes (−4.3), so swapping before gating
+    matters with a position-biased judge.
+  - >-
+    Part of the "error" is label noise. When the experts are split, every judge drops to
+    37–50 %, and 8 of the 12 consistent Qwen verdicts that contradict unanimous experts
+    were expert ties.
+limitations:
+  - >-
+    Two small local judges and 200–400 keys. The Claude judge is built and tested with a
+    mocked client but has not been run.
+  - >-
+    The judge prompt has no reference answer, and maths and reasoning is where my judges
+    fail most.
+  - >-
+    The router is evaluated on 197 keys from 72 questions, and GPT-4 stands in as the top
+    tier through its released votes rather than a live call.
