@@ -24,10 +24,10 @@ results:
   rows:
     - ["Chunking", "Retrieval", "Hit@1", "Hit@5", "MRR@10", "ms/query"]
     - ["fixed (180 words)", "BM25", "0.279", "0.705", "0.454", "1"]
-    - ["fixed", "hybrid + rerank", "0.426", "0.803", "0.579", "176"]
+    - ["fixed", "hybrid + rerank", "0.426", "0.803", "0.579", "165"]
     - ["section + heading prefix", "dense", "0.459", "0.738", "0.596", "6"]
-    - ["section + heading prefix", "hybrid (RRF)", "0.426", "0.787", "0.574", "8"]
-    - ["section + heading prefix", "hybrid + rerank", "0.590", "0.803", "0.690", "159"]
+    - ["section + heading prefix", "hybrid (RRF)", "0.426", "0.787", "0.574", "9"]
+    - ["section + heading prefix", "hybrid + rerank", "0.590", "0.803", "0.690", "153"]
 findings:
   - >-
     The reranker is what puts the right passage first. On section chunks it lifts Hit@1
